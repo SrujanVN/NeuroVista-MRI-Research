@@ -1,9 +1,8 @@
---extra-index-url https://download.pytorch.org/whl/cpu
-torch==2.9.1+cpu
-torchvision==0.24.1+cpu
-numpy>=2,<3
-Pillow>=10,<14
-streamlit>=1.40,<2
+torch
+torchvision
+numpy
+Pillow
 fastapi
 uvicorn
 reportlab
+streamlit[pdf]>=1.69,<2

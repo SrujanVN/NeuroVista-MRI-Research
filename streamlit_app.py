@@ -162,13 +162,12 @@ def results():
                 for label, score in result["scores"].items():
                     st.progress(float(score), text=f"{label} · {score:.1%}")
     st.warning("Scores are uncalibrated. Grad-CAM reflects model sensitivity. Unknown is a trained class. Clinical assessment is required.")
-    st.download_button("Download comparison PDF", (REPORTS / f"{report_id}.pdf").read_bytes(),
+    pdf_bytes = (REPORTS / f"{report_id}.pdf").read_bytes()
+    st.download_button("Download comparison PDF", pdf_bytes,
                        file_name=f"neurovista-{report_id}.pdf", mime="application/pdf", type="primary")
     with st.expander("Preview PDF"):
-        import base64
-        import streamlit.components.v1 as components
-        pdf = base64.b64encode((REPORTS / f"{report_id}.pdf").read_bytes()).decode()
-        components.html(f'<iframe title="PDF report" src="data:application/pdf;base64,{pdf}" width="100%" height="620"></iframe>', height=640)
+        st.pdf(pdf_bytes, height=720, key=f"report-preview-{report_id}",
+               alt="Generated MRI model comparison report")
     st.page_link(analysis_page, label="Start another analysis →")
 
 
