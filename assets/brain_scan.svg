@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 360" role="img" aria-labelledby="title description">
+  <title id="title">NeuroVista brain scan illustration</title>
+  <desc id="description">A luminous, layered brain outline inspired by MRI scan contours.</desc>
+  <defs>
+    <radialGradient id="halo">
+      <stop offset="0" stop-color="#64ead4" stop-opacity=".25"/>
+      <stop offset="1" stop-color="#64ead4" stop-opacity="0"/>
+    </radialGradient>
+    <path id="contour" d="M208 53C177 38 142 51 126 73 97 76 79 101 78 125 59 145 61 173 71 191 60 220 78 246 99 257 106 285 140 301 166 296 183 315 200 310 210 300 225 312 246 310 260 297 292 301 320 283 326 260 355 245 362 218 351 192 363 170 360 143 342 125 341 99 320 77 295 73 271 47 237 40 211 53Z"/>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M28 0H0V28" fill="none" stroke="#75e3cd" stroke-opacity=".12" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="420" height="360" fill="url(#grid)"/>
+  <circle cx="210" cy="180" r="172" fill="url(#halo)"/>
+  <circle cx="210" cy="180" r="160" fill="none" stroke="#75e3cd" stroke-opacity=".36" stroke-dasharray="3 7"/>
+  <g fill="none" stroke="#61e1cf" stroke-width="1.55">
+    <use href="#contour" opacity=".92"/>
+    <use href="#contour" transform="translate(210 180) scale(.89) translate(-210 -180)" opacity=".74"/>
+    <use href="#contour" transform="translate(210 180) scale(.77) translate(-210 -180)" opacity=".62"/>
+    <use href="#contour" transform="translate(210 180) scale(.64) translate(-210 -180)" opacity=".52"/>
+    <path d="M210 56Q201 96 210 130T210 196Q200 245 210 299M193 132Q165 145 176 168 190 181 200 186L194 207Q177 206 163 184 151 153 174 136M227 132Q255 145 244 168 230 181 220 186L226 207Q243 206 257 184 269 153 246 136"/>
+    <path d="M126 91Q148 98 150 117T130 145M91 132Q120 127 128 151T104 192M85 218Q108 207 124 224T139 266M163 75Q153 95 174 110M159 234Q185 238 183 271M294 91Q272 98 270 117T290 145M329 132Q300 127 292 151T316 192M335 218Q312 207 296 224T281 266M257 75Q267 95 246 110M261 234Q235 238 237 271" opacity=".85"/>
+  </g>
+  <g fill="#79ecda">
+    <circle cx="126" cy="145" r="3.2"/>
+    <circle cx="292" cy="151" r="3.2"/>
+    <circle cx="183" cy="271" r="3.2"/>
+  </g>
+</svg>

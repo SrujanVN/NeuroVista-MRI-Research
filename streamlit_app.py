@@ -1,9 +1,12 @@
 import json
+from base64 import b64encode
+from pathlib import Path
 from uuid import UUID
 
 import streamlit as st
 
 from app import compare, REPORTS
+ROOT = Path(__file__).resolve().parent
 
 st.set_page_config(page_title="NeuroVista | MRI Research", page_icon="🧠", layout="wide")
 
@@ -25,6 +28,12 @@ st.html("""
 .nv-avatar {display:grid;place-items:center;background:#dff1ed;color:#087e80;border-radius:50%;width:38px;height:38px;font-weight:700;margin-bottom:10px}
 .nv-caption {color:#087e80;font-size:11px;letter-spacing:1.7px;font-weight:700}
 .nv-brand {font-weight:750;font-size:25px;color:#143449;letter-spacing:-1px}
+.nv-header-brand {display:flex;align-items:center;gap:10px;padding:2px 0 14px}
+.nv-header-brand .nv-logo {display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#102b40;color:#75e3cd;font-size:24px;font-weight:800}
+.nv-header-brand strong {display:block;color:#142d41;font-size:22px;line-height:1.05;letter-spacing:-.8px}
+.nv-header-brand small {display:block;color:#087e80;font-size:9px;letter-spacing:2px;font-weight:750;margin-top:4px}
+.nv-hero {min-height:350px}
+.nv-art {width:38%;min-width:190px;max-height:360px;object-fit:contain;opacity:1;filter:drop-shadow(0 12px 24px #59e4d133)}
 /* Keep controls legible across Streamlit light/dark browser preferences. */
 [data-testid="stFileUploader"] label,
 [data-testid="stFileUploader"] label p,
@@ -38,7 +47,7 @@ st.html("""
 [data-testid="stAlert"] {background:#e5f2f1 !important;border:1px solid #b8d9d6 !important;color:#174b50 !important}
 [data-testid="stAlert"] p {color:#174b50 !important}
 .stProgress > div > div > div > div {background:#087e80 !important}
-@media(max-width:700px){.nv-grid{grid-template-columns:repeat(2,1fr)}.nv-art{display:none}}
+@media(max-width:700px){.nv-grid{grid-template-columns:repeat(2,1fr)}.nv-art{width:28%;min-width:100px;max-height:200px}}
 </style>
 """)
 
@@ -50,22 +59,28 @@ TEAM = [
 ]
 
 
+def header():
+    brand, overview, analyze, team = st.columns([4.2, 1, 1, 1.25], vertical_alignment="center")
+    with brand:
+        st.html('<div class="nv-header-brand"><span class="nv-logo">N</span><span><strong>NeuroVista</strong><small>MRI RESEARCH</small></span></div>')
+    with overview:
+        st.page_link(home_page, label="Overview")
+    with analyze:
+        st.page_link(analysis_page, label="Analysis")
+    with team:
+        st.markdown("[Project team](/#team)")
+
+
 def home():
-    st.html("""
+    header()
+    brain = b64encode((ROOT / "assets" / "brain_scan.svg").read_bytes()).decode("ascii")
+    st.html(f"""
     <section class="nv-hero"><div class="nv-copy">
     <div class="nv-eyebrow">NEUROIMAGING RESEARCH</div>
     <h1>Explore MRI patterns with <span>explainable AI.</span></h1>
     <p>Compare two trained neural networks for Parkinson’s MRI classification, with visual explanations and downloadable research reports.</p>
     </div>
-    <svg class="nv-art" viewBox="0 0 300 300" role="img" aria-label="Brain scan schematic">
-    <g fill="none" stroke="#75e3cd" stroke-width="1.4">
-    <circle cx="150" cy="150" r="140" stroke-dasharray="3 7" opacity=".4"/>
-    <path id="brain" d="M150 40 C120 24 87 42 76 62 C48 71 37 98 42 119 C26 144 34 170 43 182 C36 211 57 234 76 240 C89 268 121 270 150 255 C178 272 211 261 222 240 C249 233 266 207 257 181 C273 157 267 136 257 119 C261 90 241 67 221 62 C205 38 176 29 150 40 Z"/>
-    <use href="#brain" transform="translate(150 150) scale(.88) translate(-150 -150)" opacity=".8"/>
-    <use href="#brain" transform="translate(150 150) scale(.75) translate(-150 -150)" opacity=".7"/>
-    <use href="#brain" transform="translate(150 150) scale(.62) translate(-150 -150)" opacity=".6"/>
-    <path d="M150 41 Q140 90 150 130 T150 255 M120 111 Q92 140 125 173 L143 182 M180 111 Q208 140 175 173 L157 182 M76 82 Q104 92 96 114 M49 144 Q78 128 87 158 T68 200 M224 82 Q196 92 204 114 M251 144 Q222 128 213 158 T232 200"/>
-    </g></svg></section>
+    <img class="nv-art" src="data:image/svg+xml;base64,{brain}" alt="Illustrated brain scan with layered MRI contours"></section>
     """)
     st.page_link(analysis_page, label="Launch analysis →", icon="🔬")
     st.markdown("## Workspace capabilities")
@@ -78,6 +93,7 @@ def home():
             with st.container(border=True):
                 st.markdown(f"### {title}")
                 st.write(description)
+    st.html('<div id="team"></div>')
     st.markdown("## Student research team")
     st.caption("Project contributors · University registration numbers")
     cards = "".join(f'<div class="nv-card"><div class="nv-avatar">{initials}</div><b>{name}</b><small>USN · {usn}</small></div>'
@@ -87,6 +103,7 @@ def home():
 
 
 def analysis():
+    header()
     st.caption("WORKSPACE / ANALYSIS")
     st.title("New MRI analysis")
     st.write("Upload a de-identified 2D MRI image to compare both trained models.")
@@ -115,6 +132,7 @@ def analysis():
 
 
 def results():
+    header()
     st.caption("WORKSPACE / RESULTS")
     st.title("Model comparison")
     report_id = st.session_state.get("report_id")
@@ -157,4 +175,4 @@ def results():
 home_page = st.Page(home, title="Overview", icon="🏠", default=True)
 analysis_page = st.Page(analysis, title="Analysis", icon="🔬")
 results_page = st.Page(results, title="Results", icon="📊")
-st.navigation([home_page, analysis_page, results_page], position="top").run()
+st.navigation([home_page, analysis_page, results_page], position="hidden").run()
