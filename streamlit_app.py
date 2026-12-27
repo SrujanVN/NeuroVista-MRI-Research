@@ -25,6 +25,19 @@ st.html("""
 .nv-avatar {display:grid;place-items:center;background:#dff1ed;color:#087e80;border-radius:50%;width:38px;height:38px;font-weight:700;margin-bottom:10px}
 .nv-caption {color:#087e80;font-size:11px;letter-spacing:1.7px;font-weight:700}
 .nv-brand {font-weight:750;font-size:25px;color:#143449;letter-spacing:-1px}
+/* Keep controls legible across Streamlit light/dark browser preferences. */
+[data-testid="stFileUploader"] label,
+[data-testid="stFileUploader"] label p,
+[data-testid="stWidgetLabel"] p {color:#142d41 !important}
+[data-testid="stFileUploaderDropzone"] {background:#fff !important;border:2px dashed #78aab1 !important}
+[data-testid="stFileUploaderDropzone"] button {background:#e2f3f0 !important;color:#075d60 !important;border:1px solid #75aeb0 !important;font-weight:700 !important}
+[data-testid="stFileUploaderDropzone"] button:hover {background:#cdebe6 !important;color:#064c50 !important}
+[data-testid="stBaseButton-primary"] {background:#087e80 !important;color:#fff !important;border:1px solid #087e80 !important;font-weight:750 !important;opacity:1 !important;min-height:44px}
+[data-testid="stBaseButton-primary"]:hover {background:#05696b !important;color:#fff !important;border-color:#05696b !important}
+[data-testid="stBaseButton-primary"]:disabled {background:#557d80 !important;color:#fff !important;border-color:#557d80 !important;opacity:1 !important;cursor:not-allowed}
+[data-testid="stAlert"] {background:#e5f2f1 !important;border:1px solid #b8d9d6 !important;color:#174b50 !important}
+[data-testid="stAlert"] p {color:#174b50 !important}
+.stProgress > div > div > div > div {background:#087e80 !important}
 @media(max-width:700px){.nv-grid{grid-template-columns:repeat(2,1fr)}.nv-art{display:none}}
 </style>
 """)
@@ -84,7 +97,10 @@ def analysis():
         if image:
             st.image(image.getvalue(), caption="Selected image", width=260)
         st.info("Both models produce class scores and a predicted-class Grad-CAM overlay.")
-        if st.button("Run comparison →", type="primary", disabled=image is None):
+        if st.button("Run comparison →", type="primary"):
+            if image is None:
+                st.error("Select an MRI image before starting the comparison.")
+                return
             if image.size > 12 * 1024 * 1024:
                 st.error("Image exceeds 12 MB.")
                 return
