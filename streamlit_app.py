@@ -32,6 +32,15 @@ st.html("""
 .nv-header-brand .nv-logo {display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#102b40;color:#75e3cd;font-size:24px;font-weight:800}
 .nv-header-brand strong {display:block;color:#142d41;font-size:22px;line-height:1.05;letter-spacing:-.8px}
 .nv-header-brand small {display:block;color:#087e80;font-size:9px;letter-spacing:2px;font-weight:750;margin-top:4px}
+.nv-site-header {display:flex;align-items:center;justify-content:space-between;gap:24px;width:100%;min-height:66px;padding:6px 4px 20px}
+.nv-site-brand {display:flex;align-items:center;gap:10px;color:#142d41;text-decoration:none}
+.nv-site-brand:hover {text-decoration:none}
+.nv-site-logo {display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#102b40;color:#75e3cd;font-size:24px;font-weight:800}
+.nv-site-title {display:block;font-size:22px;font-weight:750;line-height:1.05;letter-spacing:-.8px}
+.nv-site-subtitle {display:block;color:#087e80;font-size:9px;letter-spacing:2px;font-weight:750;margin-top:4px}
+.nv-site-links {display:flex;align-items:center;gap:26px}
+.nv-site-links a {color:#526b7a;font-size:15px;font-weight:650;text-decoration:none}
+.nv-site-links a:hover {color:#087e80;text-decoration:underline;text-underline-offset:5px}
 .nv-hero {min-height:350px}
 .nv-art {width:38%;min-width:190px;max-height:360px;object-fit:contain;opacity:1;filter:drop-shadow(0 12px 24px #59e4d133)}
 /* Keep controls legible across Streamlit light/dark browser preferences. */
@@ -60,15 +69,17 @@ TEAM = [
 
 
 def header():
-    brand, overview, analyze, team = st.columns([4.2, 1, 1, 1.25], vertical_alignment="center")
-    with brand:
-        st.html('<div class="nv-header-brand"><span class="nv-logo">N</span><span><strong>NeuroVista</strong><small>MRI RESEARCH</small></span></div>')
-    with overview:
-        st.page_link(home_page, label="Overview")
-    with analyze:
-        st.page_link(analysis_page, label="Analysis")
-    with team:
-        st.markdown("[Project team](/#team)")
+    st.html("""
+    <header class="nv-site-header">
+      <a class="nv-site-brand" href="/" aria-label="NeuroVista home">
+        <span class="nv-site-logo">N</span>
+        <span><span class="nv-site-title">NeuroVista</span><span class="nv-site-subtitle">MRI RESEARCH</span></span>
+      </a>
+      <nav class="nv-site-links" aria-label="Main navigation">
+        <a href="/">Overview</a><a href="/analysis">Analysis</a><a href="/#team">Project team</a>
+      </nav>
+    </header>
+    """)
 
 
 def home():
@@ -166,8 +177,12 @@ def results():
     st.download_button("Download comparison PDF", pdf_bytes,
                        file_name=f"neurovista-{report_id}.pdf", mime="application/pdf", type="primary")
     with st.expander("Preview PDF"):
-        st.pdf(pdf_bytes, height=720, key=f"report-preview-{report_id}",
-               alt="Generated MRI model comparison report")
+        import pymupdf
+        with pymupdf.open(stream=pdf_bytes, filetype="pdf") as document:
+            for index, page in enumerate(document):
+                pixmap = page.get_pixmap(matrix=pymupdf.Matrix(1.5, 1.5), alpha=False)
+                st.image(pixmap.tobytes("png"), caption=f"Report page {index + 1}",
+                         use_container_width=True)
     st.page_link(analysis_page, label="Start another analysis →")
 
 

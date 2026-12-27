@@ -5,4 +5,5 @@ Pillow
 fastapi
 uvicorn
 reportlab
-streamlit[pdf]>=1.69,<2
+streamlit>=1.40,<2
+PyMuPDF>=1.26.5,<3
