@@ -1,0 +1,144 @@
+import json
+from uuid import UUID
+
+import streamlit as st
+
+from app import compare, REPORTS
+
+st.set_page_config(page_title="NeuroVista | MRI Research", page_icon="🧠", layout="wide")
+
+st.html("""
+<style>
+.stApp {background:#f1f5f7;color:#142d41}
+.block-container {max-width:1200px;padding-top:2rem}
+.nv-hero {background:linear-gradient(120deg,#102b40,#175466);border-radius:22px;padding:clamp(28px,5vw,64px);color:white;position:relative;overflow:hidden;display:flex;align-items:center;gap:20px}
+.nv-copy {flex:1;position:relative;z-index:1}
+.nv-hero h1 {font-size:clamp(36px,5vw,64px);line-height:1.08;letter-spacing:-2px;color:white;margin:18px 0}
+.nv-hero h1 span {color:#79e6d0}
+.nv-hero p {color:#c7dce4;font-size:18px;max-width:600px}
+.nv-eyebrow {color:#75e3cd;font-size:12px;letter-spacing:2px;font-weight:700}
+.nv-art {width:32%;min-width:130px;opacity:.85}
+.nv-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0}
+.nv-card {background:white;border:1px solid #d8e4e9;border-radius:15px;padding:17px;box-shadow:0 3px 12px #17334a0b}
+.nv-card b {color:#143449;display:block;font-size:17px}
+.nv-card small {color:#526b7a}
+.nv-avatar {display:grid;place-items:center;background:#dff1ed;color:#087e80;border-radius:50%;width:38px;height:38px;font-weight:700;margin-bottom:10px}
+.nv-caption {color:#087e80;font-size:11px;letter-spacing:1.7px;font-weight:700}
+.nv-brand {font-weight:750;font-size:25px;color:#143449;letter-spacing:-1px}
+@media(max-width:700px){.nv-grid{grid-template-columns:repeat(2,1fr)}.nv-art{display:none}}
+</style>
+""")
+
+TEAM = [
+    ("TG", "Thimmaraju G", "4mu23is049"),
+    ("SF", "Sheeba Fathima", "4mu23is043"),
+    ("AT", "Archana TS", "4mu23is003"),
+    ("HK", "Harshith Kumar", "4mu23is019"),
+]
+
+
+def home():
+    st.html("""
+    <section class="nv-hero"><div class="nv-copy">
+    <div class="nv-eyebrow">NEUROIMAGING RESEARCH</div>
+    <h1>Explore MRI patterns with <span>explainable AI.</span></h1>
+    <p>Compare two trained neural networks for Parkinson’s MRI classification, with visual explanations and downloadable research reports.</p>
+    </div>
+    <svg class="nv-art" viewBox="0 0 300 300" role="img" aria-label="Brain scan schematic">
+    <g fill="none" stroke="#75e3cd" stroke-width="1.4">
+    <circle cx="150" cy="150" r="140" stroke-dasharray="3 7" opacity=".4"/>
+    <path id="brain" d="M150 40 C120 24 87 42 76 62 C48 71 37 98 42 119 C26 144 34 170 43 182 C36 211 57 234 76 240 C89 268 121 270 150 255 C178 272 211 261 222 240 C249 233 266 207 257 181 C273 157 267 136 257 119 C261 90 241 67 221 62 C205 38 176 29 150 40 Z"/>
+    <use href="#brain" transform="translate(150 150) scale(.88) translate(-150 -150)" opacity=".8"/>
+    <use href="#brain" transform="translate(150 150) scale(.75) translate(-150 -150)" opacity=".7"/>
+    <use href="#brain" transform="translate(150 150) scale(.62) translate(-150 -150)" opacity=".6"/>
+    <path d="M150 41 Q140 90 150 130 T150 255 M120 111 Q92 140 125 173 L143 182 M180 111 Q208 140 175 173 L157 182 M76 82 Q104 92 96 114 M49 144 Q78 128 87 158 T68 200 M224 82 Q196 92 204 114 M251 144 Q222 128 213 158 T232 200"/>
+    </g></svg></section>
+    """)
+    st.page_link(analysis_page, label="Launch analysis →", icon="🔬")
+    st.markdown("## Workspace capabilities")
+    cols = st.columns(3)
+    for col, title, description in zip(cols, ["Dual-model analysis", "Visual explanations", "Research reports"],
+            ["Compare DenseNet-121 and EfficientNet-B3 on the same image.",
+             "Review predicted-class Grad-CAM overlays for each network.",
+             "Download a PDF containing both sets of results."]):
+        with col:
+            with st.container(border=True):
+                st.markdown(f"### {title}")
+                st.write(description)
+    st.markdown("## Student research team")
+    st.caption("Project contributors · University registration numbers")
+    cards = "".join(f'<div class="nv-card"><div class="nv-avatar">{initials}</div><b>{name}</b><small>USN · {usn}</small></div>'
+                    for initials, name, usn in TEAM)
+    st.html('<div class="nv-grid">' + cards + '</div>')
+    st.caption("Research prototype · Not intended for clinical diagnosis")
+
+
+def analysis():
+    st.caption("WORKSPACE / ANALYSIS")
+    st.title("New MRI analysis")
+    st.write("Upload a de-identified 2D MRI image to compare both trained models.")
+    with st.container(border=True):
+        st.subheader("Source image")
+        image = st.file_uploader("Select an MRI image", type=["png", "jpg", "jpeg", "bmp", "tif", "tiff"],
+                                 help="Maximum 12 MB. Use a de-identified image.")
+        if image:
+            st.image(image.getvalue(), caption="Selected image", width=260)
+        st.info("Both models produce class scores and a predicted-class Grad-CAM overlay.")
+        if st.button("Run comparison →", type="primary", disabled=image is None):
+            if image.size > 12 * 1024 * 1024:
+                st.error("Image exceeds 12 MB.")
+                return
+            try:
+                with st.spinner("Running both models and creating the report…"):
+                    result = compare(image.getvalue())
+                st.session_state["report_id"] = result["report_id"]
+                st.switch_page(results_page)
+            except (ValueError, FileNotFoundError) as exc:
+                st.error(str(exc))
+    st.caption("Research use only. Use de-identified images. Generated reports remain on disk.")
+
+
+def results():
+    st.caption("WORKSPACE / RESULTS")
+    st.title("Model comparison")
+    report_id = st.session_state.get("report_id")
+    if not report_id:
+        st.info("Run an analysis to view results here.")
+        st.page_link(analysis_page, label="Start analysis →")
+        return
+    try:
+        report_id = str(UUID(report_id))
+        data = json.loads((REPORTS / f"{report_id}.json").read_text(encoding="utf-8"))
+    except (ValueError, FileNotFoundError):
+        st.error("Saved analysis could not be found.")
+        return
+    from base64 import b64decode
+    st.caption("Saved report · " + report_id)
+    columns = st.columns(2)
+    for col, (name, result) in zip(columns, data["models"].items()):
+        with col:
+            with st.container(border=True):
+                st.caption("MODEL PREDICTION")
+                st.subheader({"densenet121": "DenseNet-121", "efficientnet_b3": "EfficientNet-B3"}[name])
+                st.metric("Predicted class", result["class"])
+                a, b = st.columns(2)
+                a.image(b64decode(data["original_png"]), caption="Input image")
+                b.image(b64decode(result["overlay_png"]), caption="Grad-CAM overlay")
+                st.markdown("**Class scores**")
+                for label, score in result["scores"].items():
+                    st.progress(float(score), text=f"{label} · {score:.1%}")
+    st.warning("Scores are uncalibrated. Grad-CAM reflects model sensitivity. Unknown is a trained class. Clinical assessment is required.")
+    st.download_button("Download comparison PDF", (REPORTS / f"{report_id}.pdf").read_bytes(),
+                       file_name=f"neurovista-{report_id}.pdf", mime="application/pdf", type="primary")
+    with st.expander("Preview PDF"):
+        import base64
+        import streamlit.components.v1 as components
+        pdf = base64.b64encode((REPORTS / f"{report_id}.pdf").read_bytes()).decode()
+        components.html(f'<iframe title="PDF report" src="data:application/pdf;base64,{pdf}" width="100%" height="620"></iframe>', height=640)
+    st.page_link(analysis_page, label="Start another analysis →")
+
+
+home_page = st.Page(home, title="Overview", icon="🏠", default=True)
+analysis_page = st.Page(analysis, title="Analysis", icon="🔬")
+results_page = st.Page(results, title="Results", icon="📊")
+st.navigation([home_page, analysis_page, results_page], position="top").run()
