@@ -13,7 +13,7 @@ st.set_page_config(page_title="NeuroVista | MRI Research", page_icon="🧠", lay
 st.html("""
 <style>
 .stApp {background:#f1f5f7;color:#142d41}
-.block-container {max-width:1200px;padding-top:2rem}
+.block-container {max-width:1200px;padding-top:5rem}
 .nv-hero {background:linear-gradient(120deg,#102b40,#175466);border-radius:22px;padding:clamp(28px,5vw,64px);color:white;position:relative;overflow:hidden;display:flex;align-items:center;gap:20px}
 .nv-copy {flex:1;position:relative;z-index:1}
 .nv-hero h1 {font-size:clamp(36px,5vw,64px);line-height:1.08;letter-spacing:-2px;color:white;margin:18px 0}
